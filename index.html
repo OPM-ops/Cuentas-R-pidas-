@@ -1,851 +1,211 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Sistema de Gestión de Compras - Proveedores</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-            padding: 20px;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1.8em;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-
-        .form-section {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #333;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: border-color 0.3s;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-        }
-
-        button {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s, background 0.2s;
-            margin-top: 10px;
-            font-weight: 600;
-        }
-
-        button:hover {
-            background: #5a67d8;
-            transform: translateY(-2px);
-        }
-
-        .btn-danger {
-            background: #e53e3e;
-        }
-
-        .btn-danger:hover {
-            background: #c53030;
-        }
-
-        .btn-warning {
-            background: #ed8936;
-        }
-
-        .btn-warning:hover {
-            background: #dd6b20;
-        }
-
-        .btn-success {
-            background: #48bb78;
-        }
-
-        .btn-success:hover {
-            background: #38a169;
-        }
-
-        .btn-info {
-            background: #3b82f6;
-        }
-        .btn-info:hover {
-            background: #2563eb;
-        }
-
-        .productos-list {
-            margin-top: 20px;
-        }
-
-        .producto-item {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            transition: box-shadow 0.2s;
-        }
-
-        .producto-item:hover {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .producto-info {
-            flex: 1;
-        }
-
-        .producto-nombre {
-            font-weight: bold;
-            font-size: 1.1em;
-            color: #333;
-        }
-
-        .producto-cantidad {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 0.8em;
-            margin-left: 10px;
-        }
-
-        .producto-detalle {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-            line-height: 1.5;
-        }
-
-        .producto-precios {
-            text-align: right;
-            min-width: 240px;
-        }
-
-        .precio-venta {
-            color: #48bb78;
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-
-        .precio-manual-badge {
-            display: inline-block;
-            background: #c084fc;
-            color: white;
-            padding: 1px 5px;
-            border-radius: 8px;
-            font-size: 0.7em;
-            margin-left: 4px;
-        }
-
-        .total-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 15px;
-            margin-top: 20px;
-        }
-
-        .total-detalle {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 1.1em;
-        }
-
-        .total-final {
-            font-size: 1.5em;
-            font-weight: bold;
-            border-top: 2px solid rgba(255,255,255,0.3);
-            margin-top: 10px;
-            padding-top: 10px;
-        }
-
-        .acciones-rápidas {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        .badge-iva {
-            display: inline-block;
-            background: #fbbf24;
-            color: #333;
-            padding: 2px 6px;
-            border-radius: 12px;
-            font-size: 0.75em;
-            font-weight: bold;
-            margin-left: 5px;
-        }
-
-        .editar-cantidad-input {
-            width: 70px;
-            padding: 2px 5px;
-            display: inline-block;
-        }
-        .editar-venta-input {
-            width: 120px;
-            padding: 4px 8px;
-            font-size: 14px;
-        }
-
-        @media (max-width: 768px) {
-            .producto-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .producto-precios {
-                text-align: left;
-                width: 100%;
-            }
-            
-            button {
-                width: 100%;
-            }
-            
-            .acciones-rápidas button {
-                width: auto;
-                flex: 1;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de costos · One Play More</title>
+<meta name="claude:search" content="Calculadora para una tienda de coleccionables. Se pega el texto de un pedido por correo o se sube una factura PDF de Devir, y calcula costo con y sin IVA, descuento, total y precio de venta sugerido con la ganancia elegida.">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16213a;--mute:#5d6882;--line:#dde1ea;--acc:#0f766e;--acc-ink:#fff;--sale:#b45309;--sale-bg:#fdf3e3;--inp:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#1a2130;--ink:#e8ecf4;--mute:#9aa6bf;--line:#2c3649;--acc:#2dd4bf;--acc-ink:#06201d;--sale:#fbbf24;--sale-bg:#2b2412;--inp:#121826;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#1a2130;--ink:#e8ecf4;--mute:#9aa6bf;--line:#2c3649;--acc:#2dd4bf;--acc-ink:#06201d;--sale:#fbbf24;--sale-bg:#2b2412;--inp:#121826;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--inp);color:var(--ink);font:13px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+.btn{padding:9px 16px;border:0;border-radius:8px;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:600;cursor:pointer;margin-top:10px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:28px 12px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.opts label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mute)}
+input,select{padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--inp);color:var(--ink);font:inherit}
+.opts input{width:90px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:820px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:.8rem;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:200px}
+td input{width:80px;text-align:right}
+td input.n{width:56px}td input.nm{width:100%;text-align:left}
+td.sale{background:var(--sale-bg);color:var(--sale);font-weight:700}
+tfoot td{font-weight:700;border-bottom:0}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:1.1rem}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sum div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sum small{display:block;color:var(--mute)}
+.sum b{font-size:1.2rem}
+.sum .hi{background:var(--sale-bg);border-color:var(--sale)}.sum .hi b{color:var(--sale)}
+.msg{color:var(--mute);font-size:.9rem;margin:8px 0 0}
+.msg.err{color:#c2410c}
+h2{font-size:1.05rem;margin:0 0 10px}
+.sc td,.sc th{text-align:right}.sc td:first-child,.sc th:first-child{text-align:left}.sc table{min-width:0}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>📦 Sistema de Gestión de Compras</h1>
-        <div class="subtitle">Control de proveedores, cantidades y cálculo de precios</div>
+<main>
+<h1>Calculadora de costos</h1>
+<p class="sub">Pega un pedido del correo o sube la factura PDF de Devir. Revisa la tabla, ajusta lo que haga falta y mira el precio de venta.</p>
 
-        <div class="form-section">
-            <h2>➕ Agregar Producto</h2>
-            <div class="row">
-                <div class="form-group">
-                    <label>Nombre del producto</label>
-                    <input type="text" id="productoNombre" placeholder="Ej: Juego de Mesa" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label>Cantidad</label>
-                    <input type="number" id="productoCantidad" placeholder="1" value="1" min="1" step="1">
-                </div>
-                <div class="form-group">
-                    <label>Precio unitario ($)</label>
-                    <input type="text" id="productoPrecio" placeholder="Ej: 100.000" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label>Proveedor</label>
-                    <select id="productoProveedor">
-                        <option value="CD">CD Distribution</option>
-                        <option value="Devir">Devir</option>
-                        <option value="Otro">Otro Proveedor</option>
-                    </select>
-                </div>
-            </div>
-            <div class="form-group" id="devirOpcion" style="display: none;">
-                <label>Tipo de compra Devir</label>
-                <select id="devirTipo">
-                    <option value="normal">Compra normal (sin IVA)</option>
-                    <option value="preventa">Preventa (con IVA 19%)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Forma de pago (solo CD Distribution)</label>
-                <select id="formaPago">
-                    <option value="efectivo">Efectivo (2% descuento)</option>
-                    <option value="otros" selected>Otros medios (sin descuento)</option>
-                </select>
-            </div>
-            <button onclick="agregarProducto()">➕ Agregar Producto(s)</button>
-        </div>
+<div class="card">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t1" aria-selected="true">Pedido del correo</button>
+    <button role="tab" id="t2" aria-selected="false">Factura PDF de Devir</button>
+  </div>
+  <div id="p1">
+    <textarea id="txt" placeholder="Pega aquí el texto del correo (producto, cantidad, precio, IVA, total)…"></textarea>
+    <button class="btn" id="goTxt">Calcular pedido</button>
+    <p class="msg">En el correo el precio de cada línea es el total de esa línea sin IVA. El IVA se suma con el porcentaje de abajo.</p>
+  </div>
+  <div id="p2" hidden>
+    <div class="drop" id="drop" tabindex="0">Arrastra el PDF aquí o haz clic para elegirlo</div>
+    <input type="file" id="file" accept="application/pdf" hidden>
+    <p class="msg" id="pdfmsg">Lee el valor unitario, el descuento y el IVA de cada línea de la factura.</p>
+  </div>
+</div>
 
-        <div class="productos-list" id="productosList">
-            <h2>📋 Productos agregados</h2>
-            <div id="listaProductos"></div>
-        </div>
+<div class="card">
+  <div class="opts">
+    <label>Ganancia deseada (%)<input type="number" id="mg" value="30" min="0" step="1"></label>
+    <label>Calcular sobre
+      <select id="mt"><option value="cost">Costo con IVA (recargo)</option><option value="price">Precio de venta (margen)</option></select></label>
+    <label>Redondear precio a
+      <select id="rd"><option value="1">Sin redondeo</option><option value="100">$100</option><option value="500" selected>$500</option><option value="1000">$1.000</option></select></label>
+    <label>IVA del correo (%)<input type="number" id="ivaMail" value="19" min="0"></label>
+    <button class="btn alt" id="add" style="margin:0">+ Agregar producto</button>
+  </div>
+</div>
 
-        <div class="total-section" id="totalSection">
-            <h3>💰 Resumen de Compra</h3>
-            <div id="totales"></div>
-            <div class="acciones-rápidas">
-                <button onclick="limpiarTodo()" class="btn-warning">🗑️ Limpiar todo</button>
-                <button onclick="exportarResumen()" class="btn-success">📄 Exportar resumen</button>
-                <button onclick="importarResumen()" class="btn-info">📥 Importar resumen</button>
-            </div>
-            <input type="file" id="importFileInput" accept=".txt" style="display:none" onchange="procesarArchivoImportado(event)">
-        </div>
-    </div>
+<div class="card" id="res" hidden>
+  <h2>Productos</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Producto</th><th>Cant.</th><th>Valor unit. lista</th><th>Desc. %</th><th>IVA %</th><th>Costo unit. sin IVA</th><th>Costo unit. con IVA</th><th>Costo total con IVA</th><th>Precio venta unit.</th><th>Ganancia total</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
 
-    <script>
-        let productos = [];
+<div class="card" id="sumcard" hidden>
+  <h2>Resumen</h2>
+  <div class="sum" id="sum"></div>
+</div>
 
-        function formatearMoneda(valor) {
-            return new Intl.NumberFormat('es-CO', {
-                style: 'currency',
-                currency: 'COP',
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            }).format(valor);
-        }
+<div class="card sc" id="sccard" hidden>
+  <h2>Otras ganancias posibles</h2>
+  <div class="wrap"><table><thead><tr><th>Ganancia</th><th>Ingreso total de venta</th><th>Ganancia total</th></tr></thead><tbody id="sc"></tbody></table></div>
+</div>
+</main>
 
-        function limpiarFormatoMoneda(valor) {
-            return valor.replace(/[^0-9]/g, '');
-        }
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const num=s=>{s=String(s).replace(/[^\d.,-]/g,'');if(!s)return 0;return parseFloat(s.replace(/\./g,'').replace(',','.'))||0};
+let items=[];
 
-        document.getElementById('productoPrecio').addEventListener('input', function(e) {
-            let valor = this.value;
-            valor = limpiarFormatoMoneda(valor);
-            if (valor) {
-                valor = parseInt(valor);
-                this.value = formatearMoneda(valor).replace('COP', '').trim();
-            } else {
-                this.value = '';
-            }
-        });
+// Pestañas
+function tab(n){[1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===n);$('p'+i).hidden=i!==n})}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 
-        document.getElementById('productoProveedor').addEventListener('change', function() {
-            const devirOpcion = document.getElementById('devirOpcion');
-            devirOpcion.style.display = this.value === 'Devir' ? 'block' : 'none';
-        });
+// --- Pedido del correo ---
+function parseMail(text){
+  const out=[];const skip=/^(subtotal|env[ií]o|iva|total|producto|cantidad|precio|pickup)/i;
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const iva=parseFloat($('ivaMail').value)||0;
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];if(skip.test(l))continue;
+    let m=l.match(/^(.+?)[\t ]+(\d+)[\t ]+\$\s?([\d.,]+)$/);
+    if(!m&&/^\D/.test(l)&&lines[i+1]&&/^\d+$/.test(lines[i+1])&&lines[i+2]&&/^\$/.test(lines[i+2])){m=[0,l,lines[i+1],lines[i+2].replace('$','')];i+=2}
+    if(m){const q=parseInt(m[2]),tot=num(m[3]);if(q>0)out.push({name:m[1].replace(/\s+/g,' ').trim(),qty:q,unit:tot/q,disc:0,iva})}
+  }
+  return out;
+}
+$('goTxt').onclick=()=>{
+  const r=parseMail($('txt').value);
+  if(!r.length){alert('No encontré productos. Copia desde "Producto" hasta el total, o usa "Agregar producto".');return}
+  items=r;render();
+};
 
-        function recalcularProducto(producto) {
-            producto.precioCompraTotal = producto.cantidad * producto.precioUnitario;
-            let precioConIva = producto.precioCompraTotal;
-            let precioFinal = producto.precioCompraTotal;
-            let ivaAplicado = false;
-            let porcentajeIva = 0;
-            let descuento = 0;
+// --- PDF Devir ---
+async function readPdf(file){
+  $('pdfmsg').className='msg';$('pdfmsg').textContent='Leyendo PDF…';
+  try{
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    const lines=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent();
+      const it=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+      let cur=null;
+      for(const t of it){
+        if(cur&&Math.abs(cur.y-t.y)<=3){cur.p.push(t)}else{cur={y:t.y,p:[t]};lines.push(cur)}
+      }
+    }
+    const txt=lines.map(l=>l.p.sort((a,b)=>a.x-b.x).map(t=>t.s).join(' '));
+    const out=[];let last=null,stop=false;
+    const re=/^(\d+)\s+(\S+)\s+(.*?)\s*(\d+(?:[.,]\d+)?)\s+(\d+)\s+Und\.?\s+([\d.,]+)\s+(\d+)\s*%/;
+    for(const l of txt){
+      const m=l.match(re);
+      if(m){last={name:m[3].trim(),qty:parseInt(m[5]),unit:num(m[6]),disc:parseFloat(m[4].replace(',','.')),iva:parseFloat(m[7])};out.push(last);continue}
+      if(/^Total l[ií]neas|^SUBTOTAL/i.test(l))stop=true;
+      if(last&&!stop&&!/\d{2,}/.test(l)&&!/^(Item|Valor|Desc)/i.test(l))last.name+=' '+l;
+    }
+    if(!out.length)throw new Error('sin productos');
+    items=out;render();
+    $('pdfmsg').textContent='Listo: '+out.length+' productos leídos. Revisa la tabla por si algún dato necesita ajuste.';
+  }catch(e){
+    $('pdfmsg').className='msg err';
+    $('pdfmsg').textContent='No pude leer productos de este PDF. Usa "Agregar producto" para llenarlos a mano.';
+  }
+}
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file').click()};
+$('file').onchange=e=>e.target.files[0]&&readPdf(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');e.dataTransfer.files[0]&&readPdf(e.dataTransfer.files[0])};
 
-            if (producto.proveedor === 'CD') {
-                ivaAplicado = true;
-                porcentajeIva = 19;
-                precioConIva = producto.precioCompraTotal * 1.19;
-                precioFinal = precioConIva;
-                if (producto.formaPago === 'efectivo') {
-                    descuento = precioConIva * 0.02;
-                    precioFinal = precioConIva - descuento;
-                }
-            } else if (producto.proveedor === 'Devir') {
-                if (producto.devirTipo === 'preventa') {
-                    ivaAplicado = true;
-                    porcentajeIva = 19;
-                    precioConIva = producto.precioCompraTotal * 1.19;
-                    precioFinal = precioConIva;
-                }
-            }
-
-            producto.precioConIva = precioConIva;
-            producto.descuento = descuento;
-            producto.precioFinal = precioFinal;
-            producto.ivaAplicado = ivaAplicado;
-            producto.porcentajeIva = porcentajeIva;
-
-            if (producto.precioVentaManual) {
-                producto.precioVentaUnitario = producto.precioVentaUnitarioManual;
-                producto.precioVentaTotal = producto.precioVentaUnitarioManual * producto.cantidad;
-            } else {
-                producto.precioVentaTotal = producto.precioFinal * 1.30;
-                producto.precioVentaUnitario = producto.precioVentaTotal / producto.cantidad;
-            }
-        }
-
-        function agregarProducto() {
-            const nombre = document.getElementById('productoNombre').value.trim();
-            const cantidad = parseInt(document.getElementById('productoCantidad').value);
-            let precioUnitarioTexto = document.getElementById('productoPrecio').value;
-            precioUnitarioTexto = limpiarFormatoMoneda(precioUnitarioTexto);
-            const precioUnitario = parseFloat(precioUnitarioTexto);
-            
-            const proveedor = document.getElementById('productoProveedor').value;
-            const formaPago = document.getElementById('formaPago').value;
-            const devirTipo = document.getElementById('devirTipo').value;
-            
-            if (!nombre) {
-                alert('Por favor ingresa el nombre del producto');
-                return;
-            }
-            if (isNaN(cantidad) || cantidad < 1) {
-                alert('Por favor ingresa una cantidad válida (mínimo 1)');
-                return;
-            }
-            if (isNaN(precioUnitario) || precioUnitario <= 0) {
-                alert('Por favor ingresa un precio unitario válido');
-                return;
-            }
-
-            const producto = {
-                id: Date.now(),
-                nombre: nombre,
-                cantidad: cantidad,
-                precioUnitario: precioUnitario,
-                proveedor: proveedor,
-                formaPago: formaPago,
-                devirTipo: devirTipo,
-                precioVentaManual: false,
-                precioVentaUnitarioManual: 0,
-                precioVentaTotalManual: 0
-            };
-            
-            recalcularProducto(producto);
-            productos.push(producto);
-            actualizarLista();
-            limpiarFormulario();
-        }
-
-        function eliminarProducto(id) {
-            productos = productos.filter(p => p.id !== id);
-            actualizarLista();
-        }
-
-        function mostrarEditarCantidad(id) {
-            const producto = productos.find(p => p.id === id);
-            if (!producto) return;
-            
-            const spanCantidad = document.getElementById(`cantidad-${id}`);
-            if (!spanCantidad) return;
-            
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.min = '1';
-            input.step = '1';
-            input.value = producto.cantidad;
-            input.className = 'editar-cantidad-input';
-            input.id = `input-cantidad-${id}`;
-            
-            const btn = document.createElement('button');
-            btn.textContent = 'Actualizar';
-            btn.style.padding = '2px 8px';
-            btn.style.fontSize = '12px';
-            btn.style.marginLeft = '5px';
-            btn.onclick = function() {
-                const nuevaCantidad = parseInt(input.value);
-                if (isNaN(nuevaCantidad) || nuevaCantidad < 1) {
-                    alert('Cantidad no válida');
-                    return;
-                }
-                actualizarCantidad(id, nuevaCantidad);
-            };
-            
-            const btnCancelar = document.createElement('button');
-            btnCancelar.textContent = 'Cancelar';
-            btnCancelar.style.padding = '2px 8px';
-            btnCancelar.style.fontSize = '12px';
-            btnCancelar.style.marginLeft = '5px';
-            btnCancelar.style.background = '#9ca3af';
-            btnCancelar.onclick = function() {
-                actualizarLista();
-            };
-            
-            const contenedor = document.createElement('span');
-            contenedor.appendChild(input);
-            contenedor.appendChild(btn);
-            contenedor.appendChild(btnCancelar);
-            spanCantidad.replaceWith(contenedor);
-        }
-
-        function actualizarCantidad(id, nuevaCantidad) {
-            const producto = productos.find(p => p.id === id);
-            if (!producto) return;
-            producto.cantidad = nuevaCantidad;
-            recalcularProducto(producto);
-            actualizarLista();
-        }
-
-        function mostrarEditarPrecioVenta(id) {
-            const producto = productos.find(p => p.id === id);
-            if (!producto) return;
-            
-            const contenedorPrecios = document.getElementById(`precios-venta-${id}`);
-            if (!contenedorPrecios) return;
-            
-            contenedorPrecios.innerHTML = `
-                <div style="margin-top:5px;">
-                    <label style="font-size:0.85em;">💲 Precio unitario manual:</label>
-                    <input type="number" id="input-precio-unitario-${id}" class="editar-venta-input" 
-                           value="${producto.precioVentaUnitario}" step="1" min="0"
-                           oninput="actualizarTotalVista(${id})">
-                    <div style="font-size:0.85em; margin-top:3px;">
-                        Total venta: <span id="total-venta-vista-${id}">${formatearMoneda(producto.precioVentaUnitario * producto.cantidad)}</span>
-                    </div>
-                    <div style="margin-top:8px;">
-                        <button onclick="guardarPrecioManual(${id})" style="padding:3px 10px; font-size:12px;">💾 Guardar manual</button>
-                        <button onclick="revertirPrecioAutomatico(${id})" style="padding:3px 10px; font-size:12px; background:#9ca3af;">🔄 Automático</button>
-                        <button onclick="actualizarLista()" style="padding:3px 10px; font-size:12px; margin-left:4px;">❌ Cancelar</button>
-                    </div>
-                </div>
-            `;
-        }
-
-        function actualizarTotalVista(id) {
-            const input = document.getElementById(`input-precio-unitario-${id}`);
-            const totalSpan = document.getElementById(`total-venta-vista-${id}`);
-            const producto = productos.find(p => p.id === id);
-            if (!input || !totalSpan || !producto) return;
-            const unitario = parseInt(input.value) || 0;
-            const total = unitario * producto.cantidad;
-            totalSpan.textContent = formatearMoneda(total);
-        }
-
-        function guardarPrecioManual(id) {
-            const producto = productos.find(p => p.id === id);
-            if (!producto) return;
-            const input = document.getElementById(`input-precio-unitario-${id}`);
-            const unitario = parseInt(input.value) || 0;
-            if (unitario <= 0) {
-                alert('Ingresa un precio unitario válido');
-                return;
-            }
-            producto.precioVentaManual = true;
-            producto.precioVentaUnitarioManual = unitario;
-            recalcularProducto(producto);
-            actualizarLista();
-        }
-
-        function revertirPrecioAutomatico(id) {
-            const producto = productos.find(p => p.id === id);
-            if (!producto) return;
-            producto.precioVentaManual = false;
-            producto.precioVentaUnitarioManual = 0;
-            recalcularProducto(producto);
-            actualizarLista();
-        }
-
-        function limpiarTodo() {
-            if (confirm('¿Estás seguro de eliminar todos los productos?')) {
-                productos = [];
-                actualizarLista();
-            }
-        }
-
-        function exportarResumen() {
-            if (productos.length === 0) {
-                alert('No hay productos para exportar');
-                return;
-            }
-
-            let resumen = "=== RESUMEN DE COMPRA ===\n\n";
-            resumen += `Fecha: ${new Date().toLocaleString()}\n\n`;
-            resumen += "PRODUCTOS:\n";
-            resumen += "=" .repeat(60) + "\n";
-            
-            productos.forEach((p, index) => {
-                let proveedorNombre = '';
-                switch(p.proveedor) {
-                    case 'CD': proveedorNombre = 'CD Distribution'; break;
-                    case 'Devir': proveedorNombre = 'Devir'; break;
-                    default: proveedorNombre = 'Otro Proveedor';
-                }
-                resumen += `${index + 1}. ${p.nombre} (${p.cantidad} unidades)\n`;
-                resumen += `   Proveedor: ${proveedorNombre}\n`;
-                resumen += `   Precio unitario: ${formatearMoneda(p.precioUnitario)}\n`;
-                resumen += `   Costo final unitario: ${formatearMoneda(p.precioFinal / p.cantidad)}\n`; // Agregado
-                resumen += `   Subtotal: ${formatearMoneda(p.precioCompraTotal)}\n`;
-                if (p.ivaAplicado) {
-                    resumen += `   IVA ${p.porcentajeIva}%: ${formatearMoneda(p.precioConIva - p.precioCompraTotal)}\n`;
-                }
-                if (p.descuento > 0) {
-                    resumen += `   Descuento: -${formatearMoneda(p.descuento)}\n`;
-                }
-                resumen += `   Total pagado: ${formatearMoneda(p.precioFinal)}\n`;
-                resumen += `   Precio venta sugerido (unitario): ${formatearMoneda(p.precioVentaUnitario)}${p.precioVentaManual ? ' [Manual]' : ''}\n`;
-                resumen += `   Precio venta sugerido (total): ${formatearMoneda(p.precioVentaTotal)}${p.precioVentaManual ? ' [Manual]' : ''}\n`;
-                resumen += `   ⚙️ Config: PV:${p.proveedor}|PG:${p.formaPago}|DV:${p.devirTipo}|VM:${p.precioVentaManual ? 'S' : 'N'}|VU:${p.precioVentaUnitarioManual}|VT:${p.precioVentaTotalManual}\n`;
-                resumen += "-".repeat(60) + "\n";
-            });
-            
-            const totalUnidades = productos.reduce((sum, p) => sum + p.cantidad, 0);
-            const totalCompra = productos.reduce((sum, p) => sum + p.precioCompraTotal, 0);
-            const totalIva = productos.reduce((sum, p) => sum + (p.precioConIva - p.precioCompraTotal), 0);
-            const totalDescuentos = productos.reduce((sum, p) => sum + p.descuento, 0);
-            const totalPagar = productos.reduce((sum, p) => sum + p.precioFinal, 0);
-            const gananciaTotal = productos.reduce((sum, p) => sum + (p.precioVentaTotal - p.precioFinal), 0);
-            
-            resumen += "\nRESUMEN TOTAL:\n";
-            resumen += `Total productos: ${productos.length} productos (${totalUnidades} unidades)\n`;
-            resumen += `Subtotal productos: ${formatearMoneda(totalCompra)}\n`;
-            resumen += `Total IVA aplicado: ${formatearMoneda(totalIva)}\n`;
-            resumen += `Total descuentos: ${formatearMoneda(totalDescuentos)}\n`;
-            resumen += `TOTAL A PAGAR: ${formatearMoneda(totalPagar)}\n`;
-            resumen += `Ganancia estimada total: ${formatearMoneda(gananciaTotal)}\n`;
-            resumen += `\n=== FIN DEL RESUMEN ===\n`;
-            
-            const blob = new Blob([resumen], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `resumen_compra_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function importarResumen() {
-            document.getElementById('importFileInput').click();
-        }
-
-        function procesarArchivoImportado(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            
-            const lector = new FileReader();
-            lector.onload = function(e) {
-                const contenido = e.target.result;
-                const productosImportados = parsearResumen(contenido);
-                if (productosImportados.length === 0) {
-                    alert('No se encontraron productos en el archivo.');
-                    return;
-                }
-                if (confirm(`Se encontraron ${productosImportados.length} productos. ¿Deseas añadirlos a la lista actual?`)) {
-                    productos.push(...productosImportados);
-                    actualizarLista();
-                }
-            };
-            lector.readAsText(file);
-            event.target.value = '';
-        }
-
-        function parsearResumen(texto) {
-            const lineas = texto.split('\n');
-            const productosImportados = [];
-            let productoActual = null;
-
-            for (let i = 0; i < lineas.length; i++) {
-                const linea = lineas[i].trim();
-                
-                const matchProducto = linea.match(/^(\d+)\.\s+(.+?)\s+\((\d+)\s+unidades\)/);
-                if (matchProducto) {
-                    if (productoActual && productoActual.nombre) {
-                        recalcularProducto(productoActual);
-                        productosImportados.push(productoActual);
-                    }
-                    productoActual = {
-                        id: Date.now() + i,
-                        nombre: matchProducto[2].trim(),
-                        cantidad: parseInt(matchProducto[3]),
-                        precioUnitario: 0,
-                        proveedor: 'Otro',
-                        formaPago: 'efectivo',
-                        devirTipo: 'normal',
-                        precioVentaManual: false,
-                        precioVentaUnitarioManual: 0,
-                        precioVentaTotalManual: 0
-                    };
-                    continue;
-                }
-
-                if (!productoActual) continue;
-
-                const matchProveedor = linea.match(/^Proveedor:\s*(.+)/);
-                if (matchProveedor) {
-                    const nombreProveedor = matchProveedor[1].trim();
-                    if (nombreProveedor === 'CD Distribution') productoActual.proveedor = 'CD';
-                    else if (nombreProveedor === 'Devir') productoActual.proveedor = 'Devir';
-                    else productoActual.proveedor = 'Otro';
-                }
-
-                const matchPrecioUnitario = linea.match(/Precio unitario:\s*(.+)/);
-                if (matchPrecioUnitario) {
-                    productoActual.precioUnitario = parseMoneda(matchPrecioUnitario[1]);
-                }
-
-                const matchConfig = linea.match(/⚙️ Config:\s*PV:(.+?)\|PG:(.+?)\|DV:(.+?)\|VM:(.)\|VU:(.+?)\|VT:(.+)/);
-                if (matchConfig) {
-                    productoActual.proveedor = matchConfig[1];
-                    productoActual.formaPago = matchConfig[2];
-                    productoActual.devirTipo = matchConfig[3];
-                    productoActual.precioVentaManual = matchConfig[4] === 'S';
-                    productoActual.precioVentaUnitarioManual = parseFloat(matchConfig[5]) || 0;
-                    productoActual.precioVentaTotalManual = parseFloat(matchConfig[6]) || 0;
-                }
-
-                if (linea.startsWith('---') && productoActual.nombre) {
-                    if (productoActual.precioUnitario > 0) {
-                        recalcularProducto(productoActual);
-                        productosImportados.push(productoActual);
-                    }
-                    productoActual = null;
-                }
-            }
-            if (productoActual && productoActual.nombre && productoActual.precioUnitario > 0) {
-                recalcularProducto(productoActual);
-                productosImportados.push(productoActual);
-            }
-            return productosImportados;
-        }
-
-        function parseMoneda(str) {
-            const numero = str.replace(/[^0-9]/g, '');
-            return parseInt(numero) || 0;
-        }
-
-        function actualizarLista() {
-            const listaDiv = document.getElementById('listaProductos');
-            const totalesDiv = document.getElementById('totales');
-            
-            if (productos.length === 0) {
-                listaDiv.innerHTML = '<p style="text-align: center; color: #666;">No hay productos agregados</p>';
-                totalesDiv.innerHTML = '<div class="total-detalle">Total productos: 0</div><div class="total-final">Total a pagar: $0</div>';
-                return;
-            }
-
-            listaDiv.innerHTML = productos.map(p => {
-                let proveedorNombre = '';
-                switch(p.proveedor) {
-                    case 'CD': proveedorNombre = 'CD Distribution'; break;
-                    case 'Devir': proveedorNombre = 'Devir'; break;
-                    default: proveedorNombre = 'Otro Proveedor';
-                }
-                
-                let detallesIva = p.ivaAplicado ? 
-                    `<span class="badge-iva">IVA ${p.porcentajeIva}% aplicado</span>` : 
-                    `<span class="badge-iva" style="background: #9ca3af;">Sin IVA</span>`;
-                
-                let descuentoTexto = p.descuento > 0 ? `<div>🎯 Descuento: -${formatearMoneda(p.descuento)}</div>` : '';
-                
-                const precioManualBadge = p.precioVentaManual ? '<span class="precio-manual-badge">Precio manual</span>' : '';
-                
-                return `
-                    <div class="producto-item">
-                        <div class="producto-info">
-                            <div class="producto-nombre">
-                                ${p.nombre}
-                                <span class="producto-cantidad" id="cantidad-${p.id}">${p.cantidad} unidades</span>
-                                ${detallesIva}
-                            </div>
-                            <div class="producto-detalle">
-                                <div>🏢 Proveedor: ${proveedorNombre}</div>
-                                <div>💰 Precio unitario: ${formatearMoneda(p.precioUnitario)} | Subtotal: ${formatearMoneda(p.precioCompraTotal)}</div>
-                                <div>💲 Costo final unitario: ${formatearMoneda(p.precioFinal / p.cantidad)}</div>
-                                ${descuentoTexto}
-                                <div><strong>💵 Total pagado: ${formatearMoneda(p.precioFinal)}</strong></div>
-                            </div>
-                        </div>
-                        <div class="producto-precios">
-                            <div class="precio-venta">💲 Precio venta sugerido:${precioManualBadge}</div>
-                            <div>Unitario: ${formatearMoneda(p.precioVentaUnitario)}</div>
-                            <div>Total: ${formatearMoneda(p.precioVentaTotal)}</div>
-                            <small style="color: #48bb78;">${p.precioVentaManual ? '(Personalizado)' : '(+30% sobre costo final)'}</small>
-                            <div id="precios-venta-${p.id}"></div>
-                            <div style="margin-top: 8px; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end;">
-                                <button class="btn-danger" onclick="eliminarProducto(${p.id})" style="padding: 5px 10px; font-size: 12px;">❌ Eliminar</button>
-                                <button onclick="mostrarEditarCantidad(${p.id})" style="padding: 5px 10px; font-size: 12px; background: #3b82f6;">✏️ Editar cantidad</button>
-                                <button onclick="mostrarEditarPrecioVenta(${p.id})" style="padding: 5px 10px; font-size: 12px; background: #8b5cf6;">🏷️ Editar precio venta</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            
-            const totalUnidades = productos.reduce((sum, p) => sum + p.cantidad, 0);
-            const totalCompra = productos.reduce((sum, p) => sum + p.precioCompraTotal, 0);
-            const totalIva = productos.reduce((sum, p) => sum + (p.precioConIva - p.precioCompraTotal), 0);
-            const totalDescuentos = productos.reduce((sum, p) => sum + p.descuento, 0);
-            const totalPagar = productos.reduce((sum, p) => sum + p.precioFinal, 0);
-            const gananciaTotal = productos.reduce((sum, p) => sum + (p.precioVentaTotal - p.precioFinal), 0);
-            
-            totalesDiv.innerHTML = `
-                <div class="total-detalle">
-                    <span>📦 Total productos:</span>
-                    <span>${productos.length} productos (${totalUnidades} unidades)</span>
-                </div>
-                <div class="total-detalle">
-                    <span>💰 Subtotal productos:</span>
-                    <span>${formatearMoneda(totalCompra)}</span>
-                </div>
-                <div class="total-detalle">
-                    <span>🧾 Total IVA aplicado:</span>
-                    <span>${formatearMoneda(totalIva)}</span>
-                </div>
-                <div class="total-detalle">
-                    <span>🎯 Total descuentos:</span>
-                    <span>${formatearMoneda(totalDescuentos)}</span>
-                </div>
-                <div class="total-detalle total-final">
-                    <span>💵 TOTAL A PAGAR:</span>
-                    <span>${formatearMoneda(totalPagar)}</span>
-                </div>
-                <div class="total-detalle" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 10px;">
-                    <span>📈 Ganancia estimada total:</span>
-                    <span>${formatearMoneda(gananciaTotal)}</span>
-                </div>
-            `;
-        }
-
-        function limpiarFormulario() {
-            document.getElementById('productoNombre').value = '';
-            document.getElementById('productoCantidad').value = '1';
-            document.getElementById('productoPrecio').value = '';
-            document.getElementById('productoProveedor').value = 'CD';
-            document.getElementById('formaPago').value = 'otros';
-            document.getElementById('devirOpcion').style.display = 'none';
-            document.getElementById('productoNombre').focus();
-        }
-
-        document.getElementById('productoPrecio').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                agregarProducto();
-            }
-        });
-    </script>
+// --- Cálculo ---
+function price(cost,m){
+  const mode=$('mt').value,r=parseInt($('rd').value);
+  let p=mode==='cost'?cost*(1+m/100):(m>=100?cost:cost/(1-m/100));
+  return r>1?Math.ceil(p/r)*r:p;
+}
+function calc(it){
+  const net=it.unit*(1-it.disc/100),gross=net*(1+it.iva/100);return {net,gross};
+}
+function render(){
+  const m=parseFloat($('mg').value)||0;
+  $('res').hidden=$('sumcard').hidden=$('sccard').hidden=!items.length;
+  $('rows').innerHTML=items.map((it,i)=>{
+    const c=calc(it),sp=price(c.gross,m);
+    return `<tr><td><input class="nm" data-i="${i}" data-k="name" value="${it.name.replace(/"/g,'&quot;')}"></td>
+    <td><input class="n" type="number" data-i="${i}" data-k="qty" value="${it.qty}"></td>
+    <td><input type="number" step="any" data-i="${i}" data-k="unit" value="${Math.round(it.unit*100)/100}"></td>
+    <td><input class="n" type="number" step="any" data-i="${i}" data-k="disc" value="${it.disc}"></td>
+    <td><input class="n" type="number" step="any" data-i="${i}" data-k="iva" value="${it.iva}"></td>
+    <td>${fmt(c.net)}</td><td>${fmt(c.gross)}</td><td>${fmt(c.gross*it.qty)}</td>
+    <td class="sale">${fmt(sp)}</td><td>${fmt((sp-c.gross)*it.qty)}</td>
+    <td><button class="x" data-del="${i}" aria-label="Quitar">✕</button></td></tr>`}).join('');
+  let list=0,net=0,gross=0,sale=0,units=0;
+  items.forEach(it=>{const c=calc(it);list+=it.unit*it.qty;net+=c.net*it.qty;gross+=c.gross*it.qty;sale+=price(c.gross,m)*it.qty;units+=it.qty});
+  $('sum').innerHTML=[['Unidades',units],['Valor de lista',fmt(list)],['Costo total sin IVA',fmt(net)],['IVA',fmt(gross-net)],['Costo total con IVA',fmt(gross)]].map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('')
+   +`<div class="hi"><small>Ingreso de venta total</small><b>${fmt(sale)}</b></div><div class="hi"><small>Ganancia total (${(sale?((sale-gross)/gross*100):0).toFixed(1)}% sobre costo)</small><b>${fmt(sale-gross)}</b></div>`;
+  $('sc').innerHTML=[10,20,30,40,50,60].map(g=>{let s=0;items.forEach(it=>{s+=price(calc(it).gross,g)*it.qty});return `<tr><td>${g}%</td><td>${fmt(s)}</td><td>${fmt(s-gross)}</td></tr>`}).join('');
+}
+$('rows').addEventListener('change',e=>{
+  const t=e.target,i=t.dataset.i;if(i===undefined)return;
+  items[i][t.dataset.k]=t.dataset.k==='name'?t.value:(parseFloat(t.value)||0);render();
+});
+$('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(d,1);render()}});
+['mg','mt','rd'].forEach(id=>$(id).addEventListener('input',render));
+$('add').onclick=()=>{items.push({name:'Nuevo producto',qty:1,unit:0,disc:0,iva:19});render()};
+</script>
 </body>
 </html>
