@@ -58,6 +58,8 @@ h2{font-size:1.05rem;margin:0 0 10px}
 <div class="card">
   <div class="tabs" role="tablist">
     <button role="tab" id="t1" aria-selected="true">Pedido del correo</button>
+    <button role="tab" id="t3" aria-selected="false">Rápido</button>
+    <button role="tab" id="t4" aria-selected="false">Historial</button>
     <button role="tab" id="t2" aria-selected="false">Factura PDF de Devir</button>
   </div>
   <div id="p1">
@@ -69,6 +71,23 @@ h2{font-size:1.05rem;margin:0 0 10px}
     <div class="drop" id="drop" tabindex="0">Arrastra el PDF aquí o haz clic para elegirlo</div>
     <input type="file" id="file" accept="application/pdf" hidden>
     <p class="msg" id="pdfmsg">Lee el valor unitario, el descuento y el IVA de cada línea de la factura.</p>
+  </div>
+  <div id="p3" hidden>
+    <textarea id="qk" style="min-height:90px" placeholder="POKEMON TCG GRENINJA EX LEA BAT DECK SPA&#10;cantidad 1&#10;$ 106,690"></textarea>
+    <div class="opts" style="margin-top:10px">
+      <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:.95rem;cursor:pointer"><input type="checkbox" id="qIva" style="width:18px;height:18px"> Sumar IVA</label>
+      <label>El valor es<select id="qMode"><option value="unit">Por unidad</option><option value="total">Total de la línea</option></select></label>
+      <button class="btn" id="goQk" style="margin:0">Agregar y calcular</button>
+    </div>
+    <p class="msg" id="qkmsg">Escribe nombre, cantidad (opcional, por defecto 1) y valor. Puedes agregar varios productos uno tras otro.</p>
+  </div>
+  <div id="p4" hidden>
+    <div class="drop" id="hdrop" tabindex="0">Arrastra aquí tus facturas PDF de Devir (puedes soltar muchas a la vez) o haz clic</div>
+    <input type="file" id="hfile" accept="application/pdf" multiple hidden>
+    <p class="msg" id="hmsg">Se leen y se guardan en este navegador, así solo las cargas una vez. Las facturas repetidas se ignoran.</p>
+    <input id="hq" placeholder="Buscar en productos: Chaos, Blister, Elite Trainer…" style="width:100%;margin-top:6px">
+    <p class="msg" id="hcount"></p>
+    <div class="wrap" id="hres" hidden><table style="min-width:780px"><thead><tr><th>Producto</th><th>Factura</th><th>Fecha</th><th>Cant.</th><th>Costo unit. sin IVA</th><th>Costo unit. con IVA</th><th></th></tr></thead><tbody id="hrows"></tbody></table></div>
   </div>
 </div>
 
@@ -86,6 +105,7 @@ h2{font-size:1.05rem;margin:0 0 10px}
 
 <div class="card" id="res" hidden>
   <h2>Productos</h2>
+  <div class="opts" style="margin-bottom:10px"><label>Etiqueta para el historial<input id="hLabel" placeholder="Ej. Correo pedido 381661" style="width:230px"></label><button class="btn alt" id="saveH" style="margin:0">Guardar en historial</button><span class="msg" id="saveMsg"></span></div>
   <div class="wrap"><table>
     <thead><tr><th>Producto</th><th>Cant.</th><th>Valor unit. lista</th><th>Desc. %</th><th>IVA %</th><th>Costo unit. sin IVA</th><th>Costo unit. con IVA</th><th>Costo total con IVA</th><th>Precio venta unit.</th><th>Ganancia total</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
@@ -111,8 +131,8 @@ const num=s=>{s=String(s).replace(/[^\d.,-]/g,'');if(!s)return 0;return parseFlo
 let items=[];
 
 // Pestañas
-function tab(n){[1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===n);$('p'+i).hidden=i!==n})}
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+function tab(n){[1,2,3,4].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===n);$('p'+i).hidden=i!==n})}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);$('t4').onclick=()=>{tab(4);renderHist()};
 
 // --- Pedido del correo ---
 function parseMail(text){
@@ -171,12 +191,104 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
 $('drop').ondragleave=()=>$('drop').classList.remove('over');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');e.dataTransfer.files[0]&&readPdf(e.dataTransfer.files[0])};
 
+// --- Rápido ---
+function qNum(s){s=String(s).replace(/[$\s]/g,'');if(/^\d{1,3}([.,]\d{3})+$/.test(s))return parseFloat(s.replace(/[.,]/g,''));return parseFloat(s.replace(/\./g,'').replace(',','.'))||0}
+$('goQk').onclick=()=>{
+  const lines=$('qk').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let name='',qty=1,val=0;
+  for(const l of lines){
+    const q=l.match(/^cantidad\s*:?\s*(\d+)/i);
+    if(q){qty=parseInt(q[1])||1;continue}
+    if(/^\$|^[\d.,\s]+$/.test(l)){val=qNum(l);continue}
+    if(!name)name=l;
+  }
+  if(!name||!val){$('qkmsg').className='msg err';$('qkmsg').textContent='Falta el nombre o el valor. Ejemplo: nombre en una línea, cantidad 1 en otra y $ 106,690 en otra.';return}
+  const iva=$('qIva').checked?(parseFloat($('ivaMail').value)||0):0;
+  items.push({name,qty,unit:$('qMode').value==='total'?val/qty:val,disc:0,iva});
+  $('qk').value='';$('qkmsg').className='msg';$('qkmsg').textContent='Agregado: '+name+'. Puedes escribir otro.';
+  render();
+};
+
+// --- Historial ---
+let hist=[],lastRows=[];
+try{hist=JSON.parse(localStorage.getItem('opm_hist')||'[]')}catch(e){}
+const saveHist=()=>{try{localStorage.setItem('opm_hist',JSON.stringify(hist));return true}catch(e){return false}};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dkey=d=>{const m=String(d).match(/(\d+)\/(\d+)\/(\d+)/);return m?m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0'):''};
+async function parsePdfFile(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const lines=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    const tc=await (await pdf.getPage(p)).getTextContent();
+    const it=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+    let cur=null;
+    for(const t of it){if(cur&&Math.abs(cur.y-t.y)<=3)cur.p.push(t);else{cur={y:t.y,p:[t]};lines.push(cur)}}
+  }
+  const txt=lines.map(l=>l.p.sort((a,b)=>a.x-b.x).map(t=>t.s).join(' '));
+  const out=[];let last=null,stop=false;
+  const re=/^(\d+)\s+(\S+)\s+(.*?)\s*(\d+(?:[.,]\d+)?)\s+(\d+)\s+Und\.?\s+([\d.,]+)\s+(\d+)\s*%/;
+  for(const l of txt){
+    const m=l.match(re);
+    if(m){last={name:m[3].trim(),qty:parseInt(m[5]),unit:num(m[6]),disc:parseFloat(m[4].replace(',','.')),iva:parseFloat(m[7])};out.push(last);continue}
+    if(/^Total l[ií]neas|^SUBTOTAL/i.test(l))stop=true;
+    if(last&&!stop&&!/\d{2,}/.test(l)&&!/^(Item|Valor|Desc)/i.test(l))last.name+=' '+l;
+  }
+  const all=txt.join(' ');
+  const d=all.match(/\d{2}\/\d{2}\/\d{4}/),n=all.match(/No\.?\s*(\d{2,})/);
+  return {items:out,date:d?d[0]:'',number:n?n[1]:file.name};
+}
+async function importPdfs(files){
+  let ok=0,dup=0,bad=0;const msg=$('hmsg');msg.className='msg';
+  for(let k=0;k<files.length;k++){
+    msg.textContent='Leyendo '+(k+1)+' de '+files.length+'…';
+    try{
+      const r=await parsePdfFile(files[k]);
+      if(!r.items.length){bad++;continue}
+      const key='devir-'+r.number+'-'+r.date;
+      if(hist.some(h=>h.key===key)){dup++;continue}
+      hist.push({key,src:'Devir',ref:'COT '+r.number,date:r.date,items:r.items.map(({name,qty,unit,disc,iva})=>({name,qty,unit,disc,iva}))});ok++;
+    }catch(e){bad++}
+  }
+  const saved=saveHist();
+  msg.className='msg'+(saved?'':' err');
+  msg.textContent='Listo: '+ok+' facturas nuevas, '+dup+' repetidas, '+bad+' que no pude leer.'+(saved?'':' No se pudo guardar en este navegador.');
+  renderHist();
+}
+function renderHist(){
+  const q=norm($('hq').value).split(/\s+/).filter(Boolean);
+  lastRows=[];
+  if(q.length)hist.forEach(h=>h.items.forEach(it=>{if(q.every(w=>norm(it.name).includes(w)))lastRows.push({h,it})}));
+  lastRows.sort((a,b)=>dkey(b.h.date).localeCompare(dkey(a.h.date)));
+  $('hres').hidden=!q.length;
+  $('hcount').textContent=q.length?lastRows.length+' resultados en '+hist.length+' facturas'+(lastRows.length>300?' (muestro los 300 más recientes)':''):hist.length+' facturas guardadas. Escribe una palabra para buscar.';
+  $('hrows').innerHTML=lastRows.slice(0,300).map((r,i)=>{const c=calc(r.it);
+    return '<tr><td>'+esc(r.it.name)+'</td><td>'+esc(r.h.ref)+'</td><td>'+esc(r.h.date)+'</td><td>'+r.it.qty+'</td><td>'+fmt(c.net)+'</td><td>'+fmt(c.gross)+'</td><td><button class="x" data-use="'+i+'" title="Llevar a la calculadora" aria-label="Llevar a la calculadora">＋</button></td></tr>'}).join('');
+}
+$('hdrop').onclick=()=>$('hfile').click();
+$('hdrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('hfile').click()};
+$('hfile').onchange=e=>e.target.files.length&&importPdfs([...e.target.files]);
+$('hdrop').ondragover=e=>{e.preventDefault();$('hdrop').classList.add('over')};
+$('hdrop').ondragleave=()=>$('hdrop').classList.remove('over');
+$('hdrop').ondrop=e=>{e.preventDefault();$('hdrop').classList.remove('over');const f=[...e.dataTransfer.files].filter(x=>/pdf$/i.test(x.name));f.length&&importPdfs(f)};
+$('hq').addEventListener('input',renderHist);
+$('hrows').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const r=lastRows[b.dataset.use];items.push({...r.it});render();$('hcount').textContent='Agregado a la calculadora (mira la tabla de abajo): '+r.it.name;});
+$('saveH').onclick=()=>{
+  if(!items.length)return;
+  const d=new Date(),ds=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  hist.push({key:'m-'+Date.now(),src:'Manual',ref:$('hLabel').value.trim()||'Pedido manual',date:ds,items:items.map(({name,qty,unit,disc,iva})=>({name,qty,unit,disc,iva}))});
+  $('hLabel').value='';$('saveMsg').textContent=saveHist()?'Guardado en el historial.':'No se pudo guardar en este navegador.';
+  renderHist();
+};
+renderHist();
+
 // --- Cálculo ---
 function price(cost,m){
   const mode=$('mt').value,r=parseInt($('rd').value);
   let p=mode==='cost'?cost*(1+m/100):(m>=100?cost:cost/(1-m/100));
   return r>1?Math.ceil(p/r)*r:p;
 }
+function sp0(it,c,m){return it.manual>0?it.manual:price(c.gross,m)}
 function calc(it){
   const net=it.unit*(1-it.disc/100),gross=net*(1+it.iva/100);return {net,gross};
 }
@@ -184,17 +296,17 @@ function render(){
   const m=parseFloat($('mg').value)||0;
   $('res').hidden=$('sumcard').hidden=$('sccard').hidden=!items.length;
   $('rows').innerHTML=items.map((it,i)=>{
-    const c=calc(it),sp=price(c.gross,m);
+    const c=calc(it),sp=sp0(it,c,m),pct=c.gross?(sp/c.gross-1)*100:0;
     return `<tr><td><input class="nm" data-i="${i}" data-k="name" value="${it.name.replace(/"/g,'&quot;')}"></td>
     <td><input class="n" type="number" data-i="${i}" data-k="qty" value="${it.qty}"></td>
     <td><input type="number" step="any" data-i="${i}" data-k="unit" value="${Math.round(it.unit*100)/100}"></td>
     <td><input class="n" type="number" step="any" data-i="${i}" data-k="disc" value="${it.disc}"></td>
     <td><input class="n" type="number" step="any" data-i="${i}" data-k="iva" value="${it.iva}"></td>
     <td>${fmt(c.net)}</td><td>${fmt(c.gross)}</td><td>${fmt(c.gross*it.qty)}</td>
-    <td class="sale">${fmt(sp)}</td><td>${fmt((sp-c.gross)*it.qty)}</td>
+    <td class="sale">${it.edit?`<input type="number" step="any" data-sp="${i}" value="${Math.round(sp)}" style="width:110px">`:`${fmt(sp)} <button class="x" data-pen="${i}" title="Ajustar precio de venta" aria-label="Ajustar precio de venta">✏️</button>${it.manual>0?` <button class="x" data-reset="${i}" title="Volver al precio sugerido" aria-label="Volver al precio sugerido">↺</button>`:''}`}<br><small style="font-weight:400">${it.manual>0?'manual · ':''}+${pct.toFixed(1)}% sobre costo</small></td><td>${fmt((sp-c.gross)*it.qty)}</td>
     <td><button class="x" data-del="${i}" aria-label="Quitar">✕</button></td></tr>`}).join('');
   let list=0,net=0,gross=0,sale=0,units=0;
-  items.forEach(it=>{const c=calc(it);list+=it.unit*it.qty;net+=c.net*it.qty;gross+=c.gross*it.qty;sale+=price(c.gross,m)*it.qty;units+=it.qty});
+  items.forEach(it=>{const c=calc(it);list+=it.unit*it.qty;net+=c.net*it.qty;gross+=c.gross*it.qty;sale+=sp0(it,c,m)*it.qty;units+=it.qty});
   $('sum').innerHTML=[['Unidades',units],['Valor de lista',fmt(list)],['Costo total sin IVA',fmt(net)],['IVA',fmt(gross-net)],['Costo total con IVA',fmt(gross)]].map(a=>`<div><small>${a[0]}</small><b>${a[1]}</b></div>`).join('')
    +`<div class="hi"><small>Ingreso de venta total</small><b>${fmt(sale)}</b></div><div class="hi"><small>Ganancia total (${(sale?((sale-gross)/gross*100):0).toFixed(1)}% sobre costo)</small><b>${fmt(sale-gross)}</b></div>`;
   $('sc').innerHTML=[10,20,30,40,50,60].map(g=>{let s=0;items.forEach(it=>{s+=price(calc(it).gross,g)*it.qty});return `<tr><td>${g}%</td><td>${fmt(s)}</td><td>${fmt(s-gross)}</td></tr>`}).join('');
@@ -204,6 +316,17 @@ $('rows').addEventListener('change',e=>{
   items[i][t.dataset.k]=t.dataset.k==='name'?t.value:(parseFloat(t.value)||0);render();
 });
 $('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(d,1);render()}});
+$('rows').addEventListener('click',e=>{
+  const p=e.target.closest('[data-pen]'),r=e.target.closest('[data-reset]');
+  if(p){items[p.dataset.pen].edit=true;render();const f=document.querySelector('[data-sp]');if(f){f.focus();f.select()}}
+  if(r){const it=items[r.dataset.reset];it.manual=0;it.edit=false;render()}
+});
+$('rows').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.sp===undefined)return;
+  const it=items[t.dataset.sp],v=parseFloat(t.value)||0;it.manual=v>0?v:0;it.edit=false;render();
+});
+$('rows').addEventListener('keydown',e=>{if(e.target.dataset.sp!==undefined&&e.key==='Enter')e.target.blur();if(e.target.dataset.sp!==undefined&&e.key==='Escape'){items[e.target.dataset.sp].edit=false;render()}});
+$('rows').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.sp!==undefined&&items[t.dataset.sp]&&items[t.dataset.sp].edit){setTimeout(()=>{if(items[t.dataset.sp]&&items[t.dataset.sp].edit){items[t.dataset.sp].edit=false;render()}},0)}});
 ['mg','mt','rd'].forEach(id=>$(id).addEventListener('input',render));
 $('add').onclick=()=>{items.push({name:'Nuevo producto',qty:1,unit:0,disc:0,iva:19});render()};
 </script>
